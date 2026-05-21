@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz : L'imperialisme en Afrique</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#F5A623;--red:#E84040;--green:#2ECC71;--blue:#3498DB;--purple:#9B59B6;--dark:#1a1a2e;--correct:#27ae60;--wrong:#e74c3c;--bg:#FFF8F0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);background-image:radial-gradient(circle at 10% 20%,rgba(245,166,35,.12) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(52,152,219,.12) 0%,transparent 40%);min-height:100vh;padding:20px}
+h1{font-family:'Fredoka One',cursive;text-align:center;font-size:clamp(1.8rem,5vw,3rem);color:var(--dark);margin-bottom:6px}
+.subtitle{text-align:center;font-size:1.1rem;color:#666;margin-bottom:6px;font-weight:600}
+.shuffle-badge{text-align:center;margin-bottom:20px}
+.shuffle-badge span{background:linear-gradient(135deg,var(--purple),var(--blue));color:white;border-radius:20px;padding:4px 16px;font-size:.85rem;font-weight:700}
+.progress-bar-wrap{background:#e0e0e0;border-radius:20px;height:16px;margin:0 auto 10px;max-width:700px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--red));border-radius:20px;transition:width .5s ease}
+.progress-label{text-align:center;font-weight:700;color:#888;margin-bottom:20px;font-size:.95rem}
+.score-display{text-align:center;font-family:'Fredoka One',cursive;font-size:1.4rem;color:var(--gold);margin-bottom:25px}
+.question-card{background:white;border-radius:24px;padding:30px;max-width:700px;margin:0 auto 20px;box-shadow:0 8px 32px rgba(0,0,0,.10);border-left:8px solid var(--gold);animation:slideIn .4s ease;position:relative;overflow:hidden}
+.question-card::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:rgba(245,166,35,.08)}
+@keyframes slideIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.q-number{font-family:'Fredoka One',cursive;font-size:.9rem;color:var(--gold);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+.q-emoji{font-size:2.5rem;display:block;margin-bottom:10px}
+.q-text{font-size:1.15rem;font-weight:700;color:var(--dark);margin-bottom:20px;line-height:1.5}
+.hint-box{background:#FFF3CD;border:2px dashed var(--gold);border-radius:14px;padding:10px 16px;margin-bottom:18px;font-size:.92rem;color:#7a5800;font-weight:600}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:500px){.options{grid-template-columns:1fr}}
+.option-btn{background:#f8f9fa;border:3px solid #e0e0e0;border-radius:16px;padding:14px 16px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;color:var(--dark);cursor:pointer;transition:all .2s;text-align:left;display:flex;align-items:center;gap:10px}
+.option-btn:hover:not(:disabled){border-color:var(--blue);background:#EBF5FB;transform:scale(1.02)}
+.option-btn.correct{background:#d5f5e3;border-color:var(--correct);color:var(--correct);animation:bounce .4s}
+.option-btn.wrong{background:#fadbd8;border-color:var(--wrong);color:var(--wrong)}
+.option-letter{background:var(--gold);color:white;font-family:'Fredoka One',cursive;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.correct .option-letter{background:var(--correct)}.wrong .option-letter{background:var(--wrong)}
+@keyframes bounce{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+.feedback{margin-top:18px;border-radius:14px;padding:14px 18px;font-size:1rem;font-weight:700;display:none;line-height:1.5}
+.feedback.show{display:block;animation:slideIn .3s ease}
+.feedback.correct{background:#d5f5e3;color:#1a7a44;border:2px solid var(--correct)}
+.feedback.wrong{background:#fadbd8;color:#922b21;border:2px solid var(--wrong)}
+.next-btn{display:none;margin:20px auto 0;background:linear-gradient(135deg,var(--gold),var(--red));color:white;border:none;border-radius:50px;padding:14px 36px;font-family:'Fredoka One',cursive;font-size:1.2rem;cursor:pointer;letter-spacing:1px;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 16px rgba(232,64,64,.25)}
+.next-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(232,64,64,.35)}
+.next-btn.show{display:block}
+.tag{display:inline-block;background:var(--purple);color:white;border-radius:8px;font-size:.78rem;padding:2px 10px;font-weight:700;margin-bottom:10px;letter-spacing:1px;text-transform:uppercase}
+.results{display:none;text-align:center;max-width:700px;margin:0 auto;animation:slideIn .5s ease}
+.results.show{display:block}
+.trophy{font-size:5rem;margin-bottom:10px;animation:spin 1s ease}
+@keyframes spin{from{transform:rotate(-20deg) scale(.5)}to{transform:rotate(0deg) scale(1)}}
+.results h2{font-family:'Fredoka One',cursive;font-size:2.5rem;color:var(--dark);margin-bottom:8px}
+.results-score{font-size:1.5rem;font-weight:800;color:var(--gold);margin-bottom:20px}
+.stars-row{font-size:2rem;margin:8px 0 16px;letter-spacing:4px}
+.answer-key{background:white;border-radius:24px;padding:28px;margin-top:30px;text-align:left;box-shadow:0 8px 32px rgba(0,0,0,.10)}
+.answer-key h3{font-family:'Fredoka One',cursive;font-size:1.6rem;color:var(--dark);margin-bottom:20px;text-align:center}
+.answer-item{border-radius:14px;padding:14px 18px;margin-bottom:14px;border-left:5px solid var(--green);background:#f8fff9}
+.answer-item .a-q{font-weight:800;color:var(--dark);margin-bottom:4px;font-size:.98rem}
+.answer-item .a-ans{color:var(--correct);font-weight:700;font-size:1rem}
+.answer-item .a-explain{color:#555;font-size:.9rem;margin-top:4px;font-weight:600}
+.btn-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.new-btn{background:linear-gradient(135deg,var(--gold),var(--red));color:white;border:none;border-radius:50px;padding:14px 36px;font-family:'Fredoka One',cursive;font-size:1.2rem;cursor:pointer;transition:transform .2s}
+.new-btn:hover{transform:translateY(-2px)}
+.retry-btn{background:linear-gradient(135deg,#3498DB,#9B59B6);color:white;border:none;border-radius:50px;padding:14px 36px;font-family:'Fredoka One',cursive;font-size:1.2rem;cursor:pointer;transition:transform .2s}
+.retry-btn:hover{transform:translateY(-2px)}
+.confetti{position:fixed;pointer-events:none;top:0;left:0;width:100%;height:100%;z-index:999}
+</style>
+</head>
+<body>
+<h1>&#127758; L'imperialisme en Afrique</h1>
+<p class="subtitle">Quiz interactif &mdash; Chapitre 5 | Epoque contemporaine</p>
+<div class="shuffle-badge"><span>&#128256; 12 questions aleatoires parmi 30 a chaque fois !</span></div>
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+<div class="progress-label" id="progressLabel">Question 1 sur 12</div>
+<div class="score-display" id="scoreDisplay">&#11088; Score : 0 pts</div>
+<div id="quizArea"></div>
+<div class="results" id="results">
+<div class="trophy" id="trophy">&#127942;</div>
+<h2 id="resultTitle">Bravo !</h2>
+<div class="stars-row" id="starsRow">&#11088;&#11088;&#11088;&#11088;&#11088;</div>
+<div class="results-score" id="resultsScore"></div>
+<p style="font-size:1.1rem;color:#555;font-weight:700;" id="resultsMsg"></p>
+<div class="answer-key">
+<h3>&#128203; Corrige complet</h3>
+<div id="answerKeyContent"></div>
+</div>
+<div class="btn-row">
+<button class="new-btn" onclick="newGame()">&#128256; Nouveau melange !</button>
+<button class="retry-btn" onclick="retryGame()">&#128260; Memes questions</button>
+</div>
+</div>
+<canvas class="confetti" id="confettiCanvas"></canvas>
+<script>
+var BANK=[
+{emoji:"&#127758;",tag:"Motivations",question:"Pourquoi les pays europeens colonisent-ils l'Afrique apres 1850 ?",hint:"&#128161; Pense aux besoins des usines en Europe !",options:["Pour aider les peuples africains a se developper","Pour avoir acces aux matieres premieres et a de nouveaux marches","Pour fuir la guerre en Europe","Pour partager leurs technologies"],correct:1,feedback:"&#9989; Exactement ! Les industries europeennes avaient besoin de matieres premieres (or, diamants, caoutchouc...) et de marches pour vendre leurs produits.",answerExplain:"Les motivations economiques (matieres premieres + marches) etaient au coeur de la colonisation."},
+{emoji:"&#127981;",tag:"Motivations",question:"Quelle revolution permet aux pays europeens d'avoir les moyens de coloniser l'Afrique ?",hint:"&#128161; Pense aux usines, aux machines a vapeur...",options:["La Revolution francaise","La Revolution americaine","La Revolution industrielle","La Revolution agricole"],correct:2,feedback:"&#9989; La Revolution industrielle ! Elle donne aux Europeens des technologies, des armes modernes et la richesse necessaire pour financer la colonisation.",answerExplain:"La Revolution industrielle = richesse + technologie + armes → capacite de coloniser."},
+{emoji:"&#128142;",tag:"Motivations",question:"Parmi ces ressources, lesquelles attirent les Europeens en Afrique ?",hint:"&#128161; Regarde la liste de ressources naturelles de l'Afrique dans ton manuel !",options:["Le petrole et le gaz naturel","L'or, le diamant, le cuivre et l'ivoire","Le bois de pin et le charbon","Le ble et les pommes de terre"],correct:1,feedback:"&#9989; Bien ! L'Afrique possedait d'abondantes richesses naturelles : or, diamants, cuivre, ivoire, caoutchouc... que les industries europeennes voulaient exploiter.",answerExplain:"Les richesses naturelles africaines (or, diamant, ivoire, caoutchouc...) attirent les Europeens."},
+{emoji:"&#129309;",tag:"Motivations",question:"Qu'est-ce que le NATIONALISME qui pousse les pays europeens a coloniser l'Afrique ?",hint:"&#128161; C'est un sentiment fort d'appartenance et de competition entre nations !",options:["Le desir de partager sa culture avec le monde","Un sentiment de fierte nationale qui pousse a vouloir plus de puissance que les autres pays","L'amour de la nature africaine","Le souhait de creer une grande nation africaine"],correct:1,feedback:"&#9989; Exact ! Le nationalisme pousse les pays europeens a se concurrencer pour avoir plus de colonies que leurs rivaux.",answerExplain:"Le nationalisme = fierte + competition entre nations europeennes pour accumuler le plus de colonies."},
+{emoji:"&#9876;&#65039;",tag:"Avantages militaires",question:"Pourquoi les Europeens reussissent-ils a dominer militairement l'Afrique ?",hint:"&#128161; Pense a la Revolution industrielle et aux armes !",options:["Les Africains n'avaient aucun chef ni armee","Les Africains voulaient etre colonises","Les Europeens avaient des armes a feu modernes en grandes quantites","Les Africains avaient abandonne leurs territoires"],correct:2,feedback:"&#9989; Super ! Grace a l'industrialisation, les Europeens fabriquaient des armes a feu efficaces en masse. Les Africains combattaient a armes inegales.",answerExplain:"L'industrialisation donnait aux Europeens un avantage militaire decisif (armes a feu, bateaux a vapeur...)."},
+{emoji:"&#128674;",tag:"Avantages militaires",question:"En plus des armes, quelle autre technologie donne un avantage aux Europeens en Afrique ?",hint:"&#128161; Comment voyagent-ils rapidement sur les fleuves africains ?",options:["Les avions de chasse","Les sous-marins","Les bateaux a vapeur et les chemins de fer","Les chars d'assaut"],correct:2,feedback:"&#9989; Correct ! Les bateaux a vapeur permettent aux Europeens de remonter les fleuves africains et de transporter des troupes rapidement.",answerExplain:"Bateaux a vapeur + chemins de fer = mobilite militaire rapide en Afrique."},
+{emoji:"&#128506;&#65039;",tag:"Conference de Berlin",question:"Que decide-t-on lors de la Conference de Berlin (1884-1885) ?",hint:"&#128161; Imagine 14 pays d'Europe autour d'une table avec une carte de l'Afrique...",options:["D'interdire l'esclavage dans le monde entier","De partager le continent africain entre les puissances europeennes","D'inviter les dirigeants africains a gouverner avec les Europeens","De liberer toutes les colonies africaines"],correct:1,feedback:"&#9989; Bonne reponse ! Les pays europeens se reunissent a Berlin et decidectent de se diviser l'Afrique. AUCUN dirigeant africain n'est invite !",answerExplain:"La Conference de Berlin (1884-1885) partage l'Afrique entre puissances europeennes sans consulter les Africains."},
+{emoji:"&#127760;",tag:"Conference de Berlin",question:"Qui n'est PAS invite a la Conference de Berlin pour decider du partage de l'Afrique ?",hint:"&#128161; C'est pourtant leur continent qui est divise...",options:["L'Allemagne","La France","Les dirigeants africains","Le Royaume-Uni"],correct:2,feedback:"&#9989; Exactement ! Aucun representant africain n'est invite a la conference qui decide du sort de leur continent. C'est une injustice majeure.",answerExplain:"Les dirigeants africains ne sont pas invites a Berlin malgre que ce soit leur continent qui est divise."},
+{emoji:"&#127956;&#65039;",tag:"Conference de Berlin",question:"Quelle est une consequence du partage colonial de l'Afrique sur les populations africaines ?",hint:"&#128161; Les frontieres tracees par les Europeens ignorent quelque chose d'important...",options:["Les frontieres correspondent parfaitement aux territoires de chaque peuple","Les peuples africains gagnent plus d'autonomie","Les frontieres coloniales ne respectent pas la repartition ethnique des peuples africains","Les Africains choisissent eux-memes leurs nouvelles frontieres"],correct:2,feedback:"&#9989; Bien vu ! Les frontieres tracees par les Europeens a Berlin ignorent completement les groupes ethniques et culturels africains.",answerExplain:"Les frontieres coloniales arbitraires ignorent la realite ethnique africaine → conflits durables."},
+{emoji:"&#128176;",tag:"Economie",question:"Qu'est-ce qu'un PACTE COLONIAL ?",hint:"&#128161; C'est un accord commercial tres inegal...",options:["Un accord qui permet aux colonies de commercer librement","Une alliance militaire entre l'Europe et l'Afrique","Une entente qui oblige les colonies a vendre leurs ressources a bas prix a la metropole","Un traite de paix entre deux colonies africaines"],correct:2,feedback:"&#9989; Oui ! Le pacte colonial forcait les colonies a vendre leurs matieres premieres pas cher a la metropole, puis a racheter des produits transformes a un prix fixe par cette meme metropole.",answerExplain:"Le pacte colonial enrichissait la metropole aux depens des colonies en imposant des conditions commerciales inegales."},
+{emoji:"&#127807;",tag:"Agriculture",question:"Qu'arrive-t-il aux terres agricoles africaines sous la colonisation ?",hint:"&#128161; Les agriculteurs africains ne peuvent plus se nourrir eux-memes...",options:["Elles restent utilisees pour nourrir les populations africaines","Elles sont abandonnees","Elles sont converties en cultures d'exportation (cafe, cacao, caoutchouc...)","Elles deviennent des parcs naturels"],correct:2,feedback:"&#9989; Bravo ! Les terres qui nourrissaient les Africains sont transformees en cultures d'exportation pour enrichir l'Europe. Les Africains s'appauvrissent.",answerExplain:"Cultures vivrieres remplacees par cultures d'exportation (cafe, cacao, caoutchouc...) pour les metropoles."},
+{emoji:"&#127959;&#65039;",tag:"Economie",question:"Pourquoi les metropoles construisent-elles peu d'usines dans leurs colonies africaines ?",hint:"&#128161; Elles preferent garder quelque chose en Europe...",options:["Parce qu'il n'y a pas d'electricite en Afrique","Parce qu'elles veulent garder la production industrielle en Europe et y rapatrier les profits","Parce que les Africains refusent de travailler en usine","Parce que les ressources africaines ne sont pas adaptees a l'industrie"],correct:1,feedback:"&#9989; Exact ! Les metropoles preferent transformer les matieres premieres en Europe pour garder les profits. L'Afrique reste un fournisseur de ressources brutes.",answerExplain:"Les metropoles maintiennent la production industrielle en Europe pour maximiser leurs profits."},
+{emoji:"&#127807;",tag:"Economie",question:"Comment le caoutchouc africain enrichit-il l'Europe ?",hint:"&#128161; Pense aux pneus de velo et de voiture qui deviennent populaires dans les annees 1890 !",options:["Les Africains l'exportent librement et en profitent","Les Europeens exploitent les travailleurs africains pour recolter le caoutchouc et en tirent d'enormes profits","Les usines africaines transforment le caoutchouc localement","Le caoutchouc est uniquement utilise en Afrique"],correct:1,feedback:"&#9989; Oui ! La demande de pneus explose dans les annees 1890. Des rois comme Leopold II de Belgique s'enrichissent immensement grace au caoutchouc du Congo.",answerExplain:"Le boom des pneus → forte demande de caoutchouc → exploitation massive des Africains au Congo."},
+{emoji:"&#9935;&#65039;",tag:"Travail force",question:"Comment les colonisateurs traitent-ils les travailleurs africains ?",hint:"&#128161; C'est tres injuste et ressemble a une autre forme d'esclavage",options:["Ils paient des salaires justes","Ils forcent les Africains a travailler dans des conditions difficiles pour de tres faibles salaires","Ils forment les Africains a devenir des ingenieurs","Ils construisent des usines en Afrique pour creer de l'emploi"],correct:1,feedback:"&#9989; Bravo ! Les Africains sont soumis au travail force dans les mines, les plantations et les chantiers. Les conditions sont tres difficiles et les salaires miserables.",answerExplain:"Le travail force : conditions proches de l'esclavage malgre son interdiction officielle."},
+{emoji:"&#127968;",tag:"Travail force",question:"Qu'arrive-t-il aux artisans africains avec le pacte colonial ?",hint:"&#128161; Les gens des colonies sont forces d'acheter des produits europeens...",options:["Ils prosperent grace au commerce avec l'Europe","Ils perdent leurs clients car les gens doivent acheter des produits europeens, et doivent aller travailler dans les mines ou plantations","Ils deviennent de grands exportateurs","Ils forment des cooperatives avec les Europeens"],correct:1,feedback:"&#9989; Correct ! Les artisans africains perdent leur clientele locale et se retrouvent sans travail, obliges d'aller dans les mines ou plantations des colonisateurs.",answerExplain:"Le pacte colonial detruit l'artisanat africain → les artisans rejoignent le travail force."},
+{emoji:"&#128548;",tag:"Discrimination",question:"Comment appelle-t-on le traitement inegal d'une personne a cause de sa couleur de peau ou son origine ?",hint:"&#128161; C'est un mot qui commence par 'D'...",options:["L'acculturation","Le nationalisme","La colonisation","La discrimination"],correct:3,feedback:"&#9989; C'est bien la DISCRIMINATION ! Les Europeens croyaient faussement etre superieurs aux Africains. Cette pensee raciste justifiait leurs abus.",answerExplain:"Discrimination = traitement inegal base sur l'origine, la couleur de peau, la religion, etc."},
+{emoji:"&#127968;",tag:"Discrimination",question:"Comment les Europeens traitent-ils les Africains dans les colonies ?",hint:"&#128161; Ils imposent leurs propres regles, leur langue, leur religion...",options:["Ils leur donnent les meilleures terres et les meilleurs emplois","Ils les traitent en egaux et partagent le pouvoir","Ils leur imposent leurs lois, leur religion et leur langue, et reservent les meilleures terres aux colons europeens","Ils les laissent gouverner librement leurs territoires"],correct:2,feedback:"&#9989; Exact ! Les Europeens imposent tout aux Africains : leurs lois, leur langue, leur religion. Ils prennent les meilleures terres et les meilleurs emplois pour les colons europeens.",answerExplain:"Discrimination systematique : lois, langue, religion imposees; meilleures terres et emplois reserves aux Europeens."},
+{emoji:"&#128218;",tag:"Acculturation",question:"Que signifie le mot ACCULTURATION ?",hint:"&#128161; Accu-CULTURE-ation... ca parle de culture !",options:["Le refus d'une culture etrangere","Le processus par lequel la culture d'un groupe est modifiee par une autre culture","La creation d'une nouvelle langue africaine","La colonisation militaire d'un territoire"],correct:1,feedback:"&#9989; Exactement ! L'acculturation, c'est quand une culture en modifie une autre. En Afrique, les Europeens imposaient leur culture, leurs langues et leur religion.",answerExplain:"Acculturation = modification d'une culture sous l'influence d'une autre."},
+{emoji:"&#127891;",tag:"Education",question:"Quel est le role des missionnaires dans les colonies africaines ?",hint:"&#128161; Ce sont des religieux avec une double mission...",options:["Apprendre les langues africaines et les preserver","Construire des hopitaux gratuits","Enseigner la culture africaine aux colons","Enseigner la langue, les valeurs et la religion chretiennes aux Africains"],correct:3,feedback:"&#9989; Oui ! Les missionnaires eduquent les Africains... en leur enseignant la langue et la religion des colonisateurs, au detriment de leur propre culture. C'est de l'acculturation !",answerExplain:"Les missionnaires = agents d'acculturation : ils enseignent la langue europeenne et la religion chretienne."},
+{emoji:"&#127963;&#65039;",tag:"Patrimoine culturel",question:"Que font les Europeens avec les objets d'art africains ?",hint:"&#128161; Ces objets se retrouvent loin d'Afrique aujourd'hui...",options:["Ils les detruisent tous","Ils les laissent dans les villages africains","Ils les confisquent pour les exposer dans des musees en Europe","Ils les vendent aux populations africaines"],correct:2,feedback:"&#9989; Oui ! Les colonisateurs confisquent les tresors culturels africains (statues, masques, bijoux...) et les exposent dans les musees europeens. Certains pays essaient aujourd'hui de les retourner.",answerExplain:"Devalorisation du patrimoine africain : les objets d'art sont confisques et exposes en Europe."},
+{emoji:"&#128483;&#65039;",tag:"Acculturation",question:"Quelle consequence culturelle principale l'acculturation a-t-elle sur les Africains ?",hint:"&#128161; Ils oublient quelque chose d'important...",options:["Ils developpent de nouvelles formes d'art africain","Ils adoptent la culture de la metropole et delaissent leur propre culture","Ils creent un melange parfait des deux cultures","Ils rejettent totalement la culture europeenne"],correct:1,feedback:"&#9989; Exactement ! L'acculturation pousse les jeunes Africains a adopter les valeurs, la langue et la religion europeennes, au detriment de leurs propres traditions africaines.",answerExplain:"Acculturation → adoption de la culture de la metropole au detriment des traditions africaines."},
+{emoji:"&#128170;",tag:"Resistance",question:"Parmi ces exemples, lequel represente une resistance armee africaine a la colonisation ?",hint:"&#128161; Un peuple du sud-ouest africain qui s'est revolte en 1904...",options:["La Conference de Berlin","La revolte des Hereros contre les Allemands","Le pacte colonial","L'acculturation des Africains"],correct:1,feedback:"&#9989; Super ! En 1904, le peuple Hereros se revolte contre les colonisateurs allemands en Afrique du Sud-Ouest. L'Allemagne repond avec une violence extreme.",answerExplain:"La revolte des Hereros (1904) = resistance armee contre les colonisateurs allemands."},
+{emoji:"&#129309;",tag:"Resistance",question:"Certains Africains choisissent de COLLABORER avec les Europeens plutot que de resister. Pourquoi ?",hint:"&#128161; C'est un choix strategique pour eviter le pire...",options:["Parce qu'ils aiment les Europeens","Pour eviter les mauvais traitements ou obtenir des privileges comme des postes dans l'administration","Parce qu'ils n'ont pas le choix militairement","Parce que les Europeens leur donnent beaucoup d'argent"],correct:1,feedback:"&#9989; Correct ! Certains Africains choisissent de negocier et collaborer avec les Europeens pour eviter les abus, proteger leurs communautes ou obtenir des avantages.",answerExplain:"Collaboration strategique = eviter les mauvais traitements et obtenir des privileges dans l'administration coloniale."},
+{emoji:"&#128299;",tag:"Premiere Guerre mondiale",question:"Comment la colonisation de l'Afrique contribue-t-elle a la Premiere Guerre mondiale ?",hint:"&#128161; Les pays europeens se disputaient les colonies et ca a escalade !",options:["L'Afrique attaque directement l'Europe","Les conflits entre pays europeens pour les colonies alimentent les tensions et la course a l'armement","Les soldats africains refusent de se battre","La colonisation amene la paix entre les pays europeens"],correct:1,feedback:"&#9989; Exactement ! Le nationalisme et les rivalites autour des colonies creent des tensions entre pays europeens qui menent au declenchement de la Premiere Guerre mondiale en 1914.",answerExplain:"Rivalites coloniales + nationalisme → tensions → course a l'armement → Premiere Guerre mondiale (1914-1918)."},
+{emoji:"&#129686;",tag:"Premiere Guerre mondiale",question:"Qui combat pendant la Premiere Guerre mondiale en plus des Europeens ?",hint:"&#128161; Les colonies sont entrainees dans la guerre de leur metropole...",options:["Seulement les pays d'Europe","Des soldats africains, canadiens, indiens et australiens des colonies","Uniquement les Americains","Seulement l'Allemagne et la France"],correct:1,feedback:"&#9989; Bien ! La Premiere Guerre mondiale est vraiment mondiale : des soldats africains, canadiens, indiens, australiens des colonies participent au conflit aux cotes de leurs metropoles.",answerExplain:"La guerre entraine les colonies → soldats africains, canadiens, indiens, australiens participent au conflit."},
+{emoji:"&#127994;",tag:"Afrique precoloniale",question:"Comment etait organisee l'Afrique AVANT la colonisation europeenne ?",hint:"&#128161; L'Afrique etait loin d'etre vide ou desorganisee !",options:["L'Afrique etait un continent desert sans organisation","L'Afrique etait habitee par de nombreux peuples avec des cultures, langues, religions et organisations politiques diverses","L'Afrique etait deja colonisee par les Arabes uniquement","Tous les peuples africains formaient une seule grande nation"],correct:1,feedback:"&#9989; Exactement ! L'Afrique precoloniale etait riche de diversite : empires puissants (Mali, Songhai...), royaumes, peuples nomades, artisanat, commerce international.",answerExplain:"L'Afrique precoloniale = grande diversite de peuples, cultures, langues, empires et royaumes."},
+{emoji:"&#127963;&#65039;",tag:"Afrique precoloniale",question:"Avant la colonisation, certains royaumes africains commercent avec qui ?",hint:"&#128161; Le commerce africain ne se limitait pas a l'Afrique...",options:["Seulement entre eux, sans contact exterieur","Avec l'Europe et l'Asie via des reseaux commerciaux","Uniquement avec l'Amerique","Ils ne faisaient pas de commerce"],correct:1,feedback:"&#9989; Correct ! Certains reseaux commerciaux africains s'etendaient jusqu'en Europe et en Asie. L'Afrique n'etait pas isolee du monde avant la colonisation.",answerExplain:"L'Afrique precoloniale avait des reseaux commerciaux qui atteignaient l'Europe et l'Asie."},
+{emoji:"&#9939;&#65039;",tag:"Traite des esclaves",question:"Qu'est-ce que la traite des esclaves dans le contexte africain ?",hint:"&#128161; C'est un commerce triangulaire entre trois continents...",options:["Un echange commercial de marchandises entre l'Afrique et l'Europe uniquement","Le commerce d'etres humains africains par des marchands europeens dans le cadre d'un commerce triangulaire entre l'Europe, l'Afrique et l'Amerique","Un systeme d'echange de produits agricoles","Le commerce de l'or entre l'Afrique du Nord et l'Europe"],correct:1,feedback:"&#9989; Exact ! La traite des esclaves est un commerce triangulaire : les Europeens achetent des esclaves africains pour les envoyer travailler en Amerique.",answerExplain:"La traite des esclaves = commerce triangulaire Europe-Afrique-Amerique d'etres humains africains."},
+{emoji:"&#128200;",tag:"Consequences economiques",question:"Pourquoi la colonisation appauvrit-elle l'Afrique a long terme ?",hint:"&#128161; L'Afrique ne garde pas les profits de ses propres richesses...",options:["Parce que l'Afrique n'a pas de ressources naturelles","Parce que les profits de l'exploitation des ressources africaines vont en Europe, laissant l'Afrique sans industrie ni capital","Parce que les Africains refusent de travailler","Parce que l'Afrique depense trop en importations"],correct:1,feedback:"&#9989; Bien ! Les ressources africaines enrichissent l'Europe. L'Afrique n'a pas le droit de developper ses propres industries. Elle reste dependante et pauvre.",answerExplain:"Les profits partent en Europe → l'Afrique reste sans industrie, sans capital, dependante des metropoles."},
+{emoji:"&#127760;",tag:"Aujourd'hui",question:"Aujourd'hui, quelle action certains pays europeens entreprennent-ils concernant le passe colonial ?",hint:"&#128161; Il s'agit de reconnaitre ce qui a ete fait et de tenter de reparer...",options:["Ils nient avoir colonise l'Afrique","Ils essaient de re-coloniser l'Afrique","Ils reconnaissent les torts causes et tentent d'aider leurs anciennes colonies, mais pas toujours de facon efficace","Ils ignorent completement leur passe colonial"],correct:2,feedback:"&#9989; Correct ! Plusieurs pays d'Europe reconnaissent aujourd'hui les torts causes en Afrique et tentent d'aider leurs anciennes colonies, bien que cette aide ne reponde pas toujours aux besoins reels.",answerExplain:"Reconnaissance des torts coloniaux + aide aux anciennes colonies, mais aide pas toujours efficace."}
+];
+
+var QUIZ_SIZE=12;
+var sessionQ=[];
+var current=0,score=0,answered=false;
+
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+
+function pickQ(){return shuffle(BANK).slice(0,QUIZ_SIZE);}
+
+function render(){
+  var q=sessionQ[current];
+  var pct=(current/QUIZ_SIZE)*100;
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('progressLabel').textContent='Question '+(current+1)+' sur '+QUIZ_SIZE;
+  document.getElementById('scoreDisplay').textContent='&#11088; Score : '+score+' pts';
+  var letters=['A','B','C','D'];
+  var shuffledIdx=shuffle([0,1,2,3]);
+  var html='<div class="question-card">';
+  html+='<span class="tag">'+q.tag+'</span>';
+  html+='<span class="q-emoji">'+q.emoji+'</span>';
+  html+='<div class="q-number">Question '+(current+1)+'</div>';
+  html+='<div class="q-text">'+q.question+'</div>';
+  html+='<div class="hint-box">'+q.hint+'</div>';
+  html+='<div class="options">';
+  for(var d=0;d<4;d++){
+    var origIdx=shuffledIdx[d];
+    var isCorrect=(origIdx===q.correct)?'true':'false';
+    html+='<button class="option-btn" onclick="pick('+origIdx+','+isCorrect+')" id="opt'+origIdx+'">';
+    html+='<span class="option-letter">'+letters[d]+'</span>'+q.options[origIdx]+'</button>';
+  }
+  html+='</div>';
+  html+='<div class="feedback" id="feedback"></div>';
+  html+='<button class="next-btn" id="nextBtn" onclick="nextQ()">'+(current<QUIZ_SIZE-1?'Question suivante &#10145;&#65039;':'Voir mes resultats &#127942;')+'</button>';
+  html+='</div>';
+  document.getElementById('quizArea').innerHTML=html;
+  answered=false;
+}
+
+function pick(idx,isCorrect){
+  if(answered)return;
+  answered=true;
+  var q=sessionQ[current];
+  for(var i=0;i<4;i++){
+    var btn=document.getElementById('opt'+i);
+    if(!btn)continue;
+    btn.disabled=true;
+    if(i===q.correct)btn.classList.add('correct');
+    else if(i===idx&&!isCorrect)btn.classList.add('wrong');
+  }
+  var fb=document.getElementById('feedback');
+  if(isCorrect===true||isCorrect==='true'){
+    score++;
+    fb.className='feedback correct show';
+    fb.innerHTML=q.feedback;
+    document.getElementById('scoreDisplay').textContent='&#11088; Score : '+score+' pts';
+  } else {
+    fb.className='feedback wrong show';
+    fb.innerHTML='&#10060; Pas tout a fait ! '+q.feedback;
+  }
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQ(){
+  current++;
+  if(current<QUIZ_SIZE)render();
+  else showResults();
+}
+
+function showResults(){
+  document.getElementById('quizArea').style.display='none';
+  document.getElementById('progressBar').style.width='100%';
+  document.getElementById('progressLabel').textContent='Quiz termine !';
+  document.getElementById('results').classList.add('show');
+  var pct=score/QUIZ_SIZE;
+  var title,msg,trophy,stars;
+  if(pct===1){title='PARFAIT ! Expert du Chapitre 5 ! &#129321;';msg='Zero faute ! Tu maitrises completement la colonisation de l Afrique.';trophy='&#129351;';stars='&#11088;&#11088;&#11088;&#11088;&#11088;';}
+  else if(pct>=0.75){title='Super bien joue ! &#127881;';msg='Tres bonne performance ! Relis les questions manquees pour l examen.';trophy='&#127942;';stars='&#11088;&#11088;&#11088;&#11088;';}
+  else if(pct>=0.5){title='Pas mal du tout ! &#128522;';msg='Tu connais une bonne partie du contenu. Consulte le corrige ci-dessous !';trophy='&#129352;';stars='&#11088;&#11088;&#11088;';}
+  else{title='Continue a etudier ! &#128170;';msg='Pas de panique ! Relis tes notes, utilise le corrige et reessaie !';trophy='&#128218;';stars='&#11088;&#11088;';}
+  document.getElementById('trophy').innerHTML=trophy;
+  document.getElementById('resultTitle').innerHTML=title;
+  document.getElementById('starsRow').innerHTML=stars;
+  document.getElementById('resultsScore').textContent=score+' / '+QUIZ_SIZE+' - '+Math.round(pct*100)+'%';
+  document.getElementById('resultsMsg').textContent=msg;
+  var ak='';
+  for(var i=0;i<sessionQ.length;i++){
+    var q=sessionQ[i];
+    ak+='<div class="answer-item">';
+    ak+='<div class="a-q">'+q.emoji+' Q'+(i+1)+' : '+q.question+'</div>';
+    ak+='<div class="a-ans">&#9989; Reponse : '+q.options[q.correct]+'</div>';
+    ak+='<div class="a-explain">&#128172; '+q.answerExplain+'</div>';
+    ak+='</div>';
+  }
+  document.getElementById('answerKeyContent').innerHTML=ak;
+  if(pct>=0.75)confetti();
+}
+
+function newGame(){
+  sessionQ=pickQ();current=0;score=0;answered=false;
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('quizArea').style.display='block';
+  document.getElementById('progressBar').style.width='0%';
+  render();
+}
+
+function retryGame(){
+  current=0;score=0;answered=false;
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('quizArea').style.display='block';
+  document.getElementById('progressBar').style.width='0%';
+  render();
+}
+
+function confetti(){
+  var canvas=document.getElementById('confettiCanvas');
+  var ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  var colors=['#F5A623','#E84040','#2ECC71','#3498DB','#9B59B6','#F1C40F'];
+  var pieces=[];
+  for(var i=0;i<130;i++){
+    pieces.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height-canvas.height,r:Math.random()*8+4,d:Math.random()*120+60,color:colors[Math.floor(Math.random()*colors.length)],tilt:0,tiltAngle:0,tiltSpeed:Math.random()*0.1+0.05});
+  }
+  var frame=0;
+  function draw(){
+    if(frame>220){ctx.clearRect(0,0,canvas.width,canvas.height);return;}
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(var i=0;i<pieces.length;i++){
+      var p=pieces[i];
+      p.tiltAngle+=p.tiltSpeed;
+      p.y+=(Math.cos(p.d)+3+p.r/2)*0.8;
+      p.x+=Math.sin(frame/30);
+      p.tilt=Math.sin(p.tiltAngle)*15;
+      if(p.y>canvas.height){p.y=-10;p.x=Math.random()*canvas.width;}
+      ctx.beginPath();ctx.lineWidth=p.r/2;ctx.strokeStyle=p.color;
+      ctx.moveTo(p.x+p.tilt+p.r/4,p.y);ctx.lineTo(p.x+p.tilt,p.y+p.tilt+p.r/4);ctx.stroke();
+    }
+    frame++;requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+sessionQ=pickQ();
+render();
+</script>
+</body>
+</html>
