@@ -1,0 +1,56 @@
+-- TQL Query: Employees Not Working for a Given Day
+-- Description: This query identifies active employees who do not have any scheduled shifts for today.
+-- Slack Channel: https://tracktik-team.slack.com/archives/CQ9TF702K
+-- Usage: Modify date parameters to check different days
+
+-- Query 1: All Active Employees (for comparison/baseline)
+-- Use this to get the total count of active employees
+SELECT
+    id,
+    firstName,
+    lastName,
+    email,
+    employeeId,
+    status
+FROM Employees
+WHERE status = 'active'
+
+-- Query 2: Employees WITH Shifts Today
+-- This identifies employees who ARE scheduled to work
+SELECT DISTINCT
+    employee.id,
+    employee.firstName,
+    employee.lastName,
+    employee.email,
+    employee.employeeId,
+    startDateTime,
+    endDateTime
+FROM Shifts
+WHERE startDateTime >= TODAY_START
+  AND startDateTime <= TODAY_END
+  AND status != 'cancelled'
+
+-- Query 3: Employees on Scheduled Time Off
+-- This identifies employees who have requested/approved time off
+SELECT
+    employee.id,
+    employee.firstName,
+    employee.lastName,
+    employee.email,
+    startDate,
+    endDate,
+    reason
+FROM Schedule_Off_Periods
+WHERE startDate <= TODAY_START
+  AND endDate >= TODAY_END
+
+-- Note: To find employees NOT working, compare the results of Query 1 against Query 2.
+-- Employees in Query 1 but NOT in Query 2 are not scheduled to work today.
+-- Query 3 provides additional context on who is on approved time off.
+
+-- Alternative: Count of employees working vs total
+-- Widget/Dashboard Approach:
+-- Create two widgets:
+--   Widget A: COUNT(DISTINCT employee.id) FROM Shifts WHERE startDateTime >= TODAY_START AND startDateTime <= TODAY_END
+--   Widget B: COUNT(id) FROM Employees WHERE status = 'active'
+-- Display: "Employees Not Working = Widget B - Widget A"
